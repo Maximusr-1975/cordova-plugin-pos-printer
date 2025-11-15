@@ -1,22 +1,33 @@
 <?xml version='1.0' encoding='utf-8'?>
 <plugin id="cordova-plugin-pos-printer" version="1.0.0" xmlns="http://apache.org/cordova/ns/plugins/1.0">
     <name>POSPrinter</name>
-    <description>POS Printer Plugin with HTML support</description>
-    
+    <description>POS Printer Plugin with HTML support and Mixed Content</description>
+
     <js-module src="www/printer.js" name="POSPrinter">
         <clobbers target="cordova.plugins.POSPrinter" />
     </js-module>
-    
+
+    <js-module src="www/mixedcontent.js" name="MixedContent">
+        <clobbers target="cordova.plugins.MixedContent" />
+    </js-module>
+
     <platform name="android">
         <config-file target="res/xml/config.xml" parent="/*">
             <feature name="POSPrinter">
                 <param name="android-package" value="com.printer.pos.POSPrinterPlugin"/>
             </feature>
+            <feature name="MixedContent">
+                <param name="android-package" value="com.mixedcontent.MixedContentPlugin"/>
+                <param name="onload" value="true" />
+            </feature>
         </config-file>
-        
-        <source-file src="src/android/com/printer/pos/POSPrinterPlugin.java" 
+
+        <source-file src="src/android/com/printer/pos/POSPrinterPlugin.java"
                      target-dir="src/com/printer/pos" />
-                     
+
+        <source-file src="src/android/com/mixedcontent/MixedContentPlugin.java"
+                     target-dir="src/com/mixedcontent" />
+
         <config-file target="AndroidManifest.xml" parent="/*">
             <uses-permission android:name="android.permission.INTERNET" />
         </config-file>
