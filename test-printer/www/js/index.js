@@ -1,29 +1,68 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one
- * or more contributor license agreements.  See the NOTICE file
- * distributed with this work for additional information
- * regarding copyright ownership.  The ASF licenses this file
- * to you under the Apache License, Version 2.0 (the
- * "License"); you may not use this file except in compliance
- * with the License.  You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied.  See the License for the
- * specific language governing permissions and limitations
- * under the License.
- */
-
 // Wait for the deviceready event before using any of Cordova's device APIs.
-// See https://cordova.apache.org/docs/en/latest/cordova/events/events.html#deviceready
 document.addEventListener('deviceready', onDeviceReady, false);
 
 function onDeviceReady() {
-    // Cordova is now initialized. Have fun!
-
     console.log('Running cordova-' + cordova.platformId + '@' + cordova.version);
     document.getElementById('deviceready').classList.add('ready');
+    showStatus('Ready to test printer', 'success');
+}
+
+function getConfig() {
+    const ip = document.getElementById('printerIP').value;
+    const port = parseInt(document.getElementById('printerPort').value);
+    return { ip, port };
+}
+
+function showStatus(message, type) {
+    const statusDiv = document.getElementById('status');
+    statusDiv.textContent = message;
+    statusDiv.className = type || '';
+    console.log('[' + type + '] ' + message);
+}
+
+async function testConnection() {
+    const { ip, port } = getConfig();
+    showStatus('Testing connection to ' + ip + ':' + port + '...', '');
+
+    try {
+        const result = await cordova.plugins.POSPrinter.testConnection(ip, port);
+        showStatus('SUCCESS: ' + result, 'success');
+    } catch (error) {
+        showStatus('ERROR: ' + error, 'error');
+    }
+}
+
+async function printText() {
+    const { ip, port } = getConfig();
+    showStatus('Printing text...', '');
+
+    // TSPL commands for a simple label
+    const tsplCommands =
+        'SIZE 80 mm, 60 mm\n' +
+        'GAP 3 mm, 0 mm\n' +
+        'DIRECTION 1\n' +
+        'CLS\n' +
+        'TEXT 100,100,"3",0,1,1,"TEST PRINT"\n' +
+        'TEXT 100,150,"2",0,1,1,"From Cordova Plugin"\n' +
+        'BARCODE 100,200,"128",100,1,0,2,2,"12345678"\n' +
+        'PRINT 1\n';
+
+    try {
+        const result = await cordova.plugins.POSPrinter.print(ip, port, tsplCommands);
+        showStatus('SUCCESS: ' + result, 'success');
+    } catch (error) {
+        showStatus('ERROR: ' + error, 'error');
+    }
+}
+
+async function printHTML() {
+    const { ip, port } = getConfig();
+    showStatus('Printing HTML content...', '');
+
+    try {
+        const result = await cordova.plugins.POSPrinter.printHTML(ip, port, 'printContent');
+        showStatus('SUCCESS: ' + result, 'success');
+    } catch (error) {
+        showStatus('ERROR: ' + error, 'error');
+    }
 }

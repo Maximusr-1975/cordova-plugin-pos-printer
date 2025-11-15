@@ -1,3 +1,5 @@
+const net = require('net');
+
 class AlphaPrinter {
     constructor(config = {}) {
         this.ip = config.ip || null;

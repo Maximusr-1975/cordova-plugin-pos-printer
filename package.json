@@ -2,6 +2,7 @@
   "name": "cordova-plugin-pos-printer",
   "version": "1.0.0",
   "description": "Cordova POS Printer Plugin",
+  "main": "index.js",
   "cordova": {
     "id": "cordova-plugin-pos-printer",
     "platforms": [
@@ -17,6 +18,11 @@
     "cordovaDependencies": {
       "1.0.0": { "cordova-android": ">=7.0.0" }
     }
+  },
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "base64-arraybuffer": "^1.0.2",
+    "net": "^1.0.2"
   },
   "author": "Marcin Rodak",
   "license": "MIT"
