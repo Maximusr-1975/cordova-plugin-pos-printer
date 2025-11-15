@@ -1,6 +1,6 @@
 # Alpha Printer Plugin
 
-A flexible network printer plugin for Alpha Anywhere applications that supports both direct text printing and HTML-to-Image printing using TSPL commands.
+A flexible network printer plugin for Alpha Anywhere applications that supports both direct text printing and HTML-to-Image printing using TSPL commands, plus Mixed Content support for secure connections.
 
 ## Features
 
@@ -13,6 +13,8 @@ A flexible network printer plugin for Alpha Anywhere applications that supports 
 - IP validation and error handling
 - Connection testing
 - Promise-based API
+- **Mixed Content Support** - Allows HTTP content on HTTPS pages
+- Automatic WebView configuration for secure connections
 
 ## Installation
 
@@ -125,19 +127,67 @@ printer.testConnection()
 
 ## API Reference
 
-### Constructor
+### Printer API
+
+#### Constructor
 ```javascript
 new AlphaPrinter(config?)
 ```
 - `config.ip`: Printer IP address (optional)
 - `config.port`: Printer port (optional, default: 9100)
 
-### Methods
+#### Methods
 - `setPrinter(ip, port?)`: Configure printer connection
 - `printDiv(divId)`: Print HTML content as image
 - `print(data)`: Send TSPL commands directly
 - `formatTSPL(content)`: Format text as TSPL commands
 - `testConnection()`: Test printer connection
+
+### Mixed Content API
+
+The Mixed Content plugin is automatically enabled when your app loads, allowing HTTP resources on HTTPS pages.
+
+#### Enable Mixed Content
+```javascript
+cordova.plugins.MixedContent.enable(
+    function(success) {
+        console.log('Mixed content enabled');
+    },
+    function(error) {
+        console.error('Error:', error);
+    }
+);
+```
+
+#### Disable Mixed Content
+```javascript
+cordova.plugins.MixedContent.disable(
+    function(success) {
+        console.log('Mixed content disabled');
+    },
+    function(error) {
+        console.error('Error:', error);
+    }
+);
+```
+
+#### Set Mixed Content Mode
+```javascript
+// Mode options: 'always', 'never', or 'compatibility'
+cordova.plugins.MixedContent.setMode('always',
+    function(success) {
+        console.log('Mode set:', success);
+    },
+    function(error) {
+        console.error('Error:', error);
+    }
+);
+```
+
+**Mode Options:**
+- `always` - Always allow mixed content (HTTP resources on HTTPS pages)
+- `never` - Block all mixed content
+- `compatibility` - Allow mixed content from secure origins only (Android 5.0+)
 
 ## Requirements
 
@@ -151,6 +201,37 @@ new AlphaPrinter(config?)
 
 - POS-9210
 - Other TSPL-compatible printers
+
+## Mixed Content Use Cases
+
+Mixed content issues occur when an HTTPS page attempts to load HTTP resources. This plugin automatically handles these scenarios:
+
+### Common Use Cases
+1. **HTTP Printer Connections**: Connect to printers on local networks using HTTP while your app uses HTTPS
+2. **Legacy APIs**: Access HTTP APIs from HTTPS applications
+3. **Local Development**: Connect to local servers during development
+4. **Internal Resources**: Access internal company resources over HTTP from secure apps
+
+### Security Considerations
+- Only enable mixed content when necessary
+- Use `compatibility` mode for better security when possible
+- Consider upgrading HTTP resources to HTTPS when available
+- The plugin is automatically enabled but can be disabled for enhanced security
+
+### Example: Connecting to HTTP Printer from HTTPS App
+```javascript
+// Your app loads via HTTPS
+// But your printer only supports HTTP connections
+
+// Mixed content is automatically enabled, allowing the connection
+const printer = new AlphaPrinter({
+    ip: '192.168.1.210',  // Local HTTP connection
+    port: 9100
+});
+
+// This will work even on HTTPS pages
+printer.printDiv('myContent');
+```
 
 ## Troubleshooting
 
@@ -170,6 +251,13 @@ new AlphaPrinter(config?)
    - Adjust HTML styles for better printing
    - Check printer DPI settings
    - Verify label dimensions
+
+4. Mixed Content Issues
+   - Mixed content is enabled by default
+   - Check Android version (5.0+ required for full support)
+   - Verify the plugin loaded correctly
+   - Use browser console to check for security warnings
+   - Try setting mode explicitly: `cordova.plugins.MixedContent.setMode('always')`
 
 ## License
 MIT License
